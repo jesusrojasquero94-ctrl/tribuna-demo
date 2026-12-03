@@ -120,8 +120,28 @@ td.d,th.d{text-align:right;font-variant-numeric:tabular-nums}
 .plan dt{color:var(--suave)}
 .plan dd{margin:0;font-weight:700;text-align:right}
 .nota{color:var(--tenue);font-size:12.5px;margin:10px 0 0}
+/* Planes y contacto */
+.planes{margin-top:12px}
+.planes .rejilla-planes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:6px}
+.pl{background:var(--tarjeta);border:1px solid var(--borde);border-radius:14px;padding:16px;display:flex;flex-direction:column}
+.pl.actual{border-color:var(--naranja);box-shadow:0 0 0 1px var(--naranja) inset}
+.pl .para{color:var(--suave);font-size:13px;margin:0 0 10px}
+.pl h3{font-family:var(--titulo);font-weight:800;font-size:28px;line-height:1;margin:8px 0 4px}
+.pl .cargo{font-family:var(--titulo);font-weight:800;font-size:40px;line-height:1;color:var(--naranja);margin:4px 0 2px}
+.pl .cargo small{font-family:var(--texto);font-weight:500;font-size:13px;color:var(--suave);margin-left:6px}
+.pl dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:12px 0 0;font-size:14px}
+.pl dt{color:var(--suave)}
+.pl dd{margin:0;font-weight:700;text-align:right}
+.etq{display:inline-block;align-self:flex-start;font-size:12px;font-weight:700;border-radius:20px;padding:3px 10px;background:rgba(255,255,255,.1);color:var(--suave)}
+.pl.actual .etq{background:var(--naranja);color:#0E1F3D}
+.contacto{margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:linear-gradient(120deg,#13244A,var(--superficie));border:1px solid var(--borde);border-radius:16px;padding:20px}
+.contacto h2{font-family:var(--titulo);font-weight:800;font-size:30px;line-height:1;margin:0 0 6px}
+.contacto p{color:var(--suave);margin:0}
+.contacto .acciones{display:flex;gap:8px;flex-wrap:wrap}
+.boton.wa{background:#25D366;color:#06210f}
+@media (hover:hover){.boton.wa:hover{background:#3be37a}}
 .pie{color:var(--tenue);font-size:13px;max-width:1320px;margin:0 auto;padding:0 24px 40px}
-@media (max-width:1100px){.tiles{grid-template-columns:repeat(2,1fr)}.tiles .tile:first-child{grid-column:span 2}.rejilla{grid-template-columns:1fr}.metodos{grid-template-columns:1fr}}
+@media (max-width:1100px){.planes .rejilla-planes{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)}.tiles .tile:first-child{grid-column:span 2}.rejilla{grid-template-columns:1fr}.metodos{grid-template-columns:1fr}}
 @media (max-width:600px){main{padding:16px 12px 48px}.barra .dentro{padding:10px 12px}.tile .val{font-size:32px}.filtros select{min-width:0;width:100%}.herramientas input{min-width:0;flex:1}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -215,6 +235,58 @@ td.d,th.d{text-align:right;font-variant-numeric:tabular-nums}
         <p class="nota">Tasa de cambio de ejemplo. En producción se toma la tasa oficial del BCV de cada día. El IGTF del 3 % sobre pagos en divisas se muestra solo como referencia: confirma su tratamiento con tu contador.</p>
       </section>
     </div>
+
+    <section class="tarjeta planes" aria-labelledby="t-planes">
+      <h2 id="t-planes">Planes de Tribuna</h2>
+      <p class="sub">Precios en USD, referenciales hasta que un asesor de Qiu Agency los confirme. El cargo por servicio lo paga el comprador, encima del precio del boleto: el estadio cobra el 100 % de su taquilla.</p>
+      <div class="rejilla-planes">
+        <article class="pl actual">
+          <span class="etq">Tu plan · Equipos</span>
+          <h3>Temporada</h3>
+          <p class="para">Para un equipo que vende su temporada como local.</p>
+          <div class="cargo">3 %<small>por boleto</small></div>
+          <dl>
+            <dt>Setup (pago único)</dt><dd>$990 estadio ya recreado<br>$2.490 estadio nuevo</dd>
+            <dt>Portal</dt><dd>$149 al mes × 4 meses</dd>
+            <dt>Inversión inicial + portal</dt><dd>$1.586 o $3.086</dd>
+          </dl>
+        </article>
+        <article class="pl">
+          <span class="etq">Estadios, arenas y boleteras</span>
+          <h3>Venue multievento</h3>
+          <p class="para">Para un recinto que vende varios eventos al año.</p>
+          <div class="cargo">2,5 %<small>por boleto</small></div>
+          <dl>
+            <dt>Setup (pago único)</dt><dd>$2.490</dd>
+            <dt>Portal</dt><dd>$299 al mes × 12 meses</dd>
+            <dt>Inversión del año</dt><dd>$6.078</dd>
+          </dl>
+        </article>
+        <article class="pl">
+          <span class="etq">Promotores</span>
+          <h3>Evento</h3>
+          <p class="para">Para un concierto o un juego único.</p>
+          <div class="cargo">4 %<small>por boleto</small></div>
+          <dl>
+            <dt>Setup (pago único)</dt><dd>$490</dd>
+            <dt>Portal</dt><dd>Incluido</dd>
+            <dt>Inversión inicial</dt><dd>$490</dd>
+          </dl>
+        </article>
+      </div>
+      <p class="nota">Los pagos a Qiu Agency se hacen por Pago Móvil, Zelle, USDT o Binance Pay. Tribuna factura cada semana el cargo por servicio del corte.</p>
+    </section>
+
+    <section class="contacto" aria-labelledby="t-contacto">
+      <div>
+        <h2 id="t-contacto">¿Lo quieres en tu estadio?</h2>
+        <p>Escríbenos y armamos tu cotización y una demo con tu recinto. WhatsApp +58 424-8831167.</p>
+      </div>
+      <div class="acciones">
+        <a class="boton wa" id="whatsapp" href="https://wa.me/584248831167?text=Hola%20Qiu%20Agency%2C%20vi%20el%20portal%20de%20Tribuna%20y%20quiero%20cotizar%20mi%20estadio." target="_blank" rel="noopener">Escribir por WhatsApp</a>
+        <a class="boton claro" href="https://qiuagency.com/tribuna.html" target="_blank" rel="noopener">Cotizar en línea</a>
+      </div>
+    </section>
   </main>
   <p class="pie">Portal de demostración desarrollado por Qiu Agency, de Qiu Capital Group C.A. RIF: J508801920. No está afiliado a ningún equipo, liga ni estadio real.</p>
 </div>
@@ -225,7 +297,7 @@ td.d,th.d{text-align:right;font-variant-numeric:tabular-nums}
 'use strict';
 var EST = window.TRIBUNA_ESTADIOS, $ = function(id){ return document.getElementById(id); };
 var METODOS = {pm:{n:'Pago Móvil', c:'var(--pm)', divisa:false, costo:.015}, ze:{n:'Zelle', c:'var(--ze)', divisa:true, costo:0}, us:{n:'USDT', c:'var(--us)', divisa:true, costo:.01}};
-var CARGO = .06, LICENCIA = 250, TASA = 420; // tasa de ejemplo, Bs por dólar
+var CARGO = .03, LICENCIA = 149, SETUP = 990, TASA = 420; // tasa de ejemplo, Bs por dólar
 var ESTADOS = {
   confirmado:{n:'Confirmado', c:'var(--bien)', i:'<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M4.8 8.2l2.1 2.1 4.3-4.5" stroke="#0A1222" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'},
   pendiente:{n:'Por verificar', c:'var(--aviso)', i:'<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M8 4.5V8l2.3 1.5" stroke="#0A1222" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>'},
@@ -415,11 +487,11 @@ function pintarCortes(){
 }
 function pintarPlan(tot){
   $('plan').innerHTML = [
-    ['Plan', 'Estadio'],
-    ['Licencia del portal', usd(LICENCIA) + ' al mes'],
+    ['Plan', 'Temporada · estadio ya recreado'],
+    ['Setup', usd(SETUP) + ', pago único'],
+    ['Portal', usd(LICENCIA) + ' al mes × 4 meses'],
     ['Cargo por servicio', pct(CARGO) + ' por boleto, lo paga el comprador'],
     ['Cargo cobrado en el período', usd(tot.cargo, 2)],
-    ['Recreación del estadio', 'Pago único al arrancar'],
     ['Dónde llega el dinero', 'Cuentas del estadio']
   ].map(function(x){ return '<dt>' + x[0] + '</dt><dd>' + x[1] + '</dd>'; }).join('');
 }
@@ -434,6 +506,7 @@ function entrar(clave){
   var e = S.datos.e;
   $('nombreEstadio').innerHTML = esc(e.nombre) + '<small>' + esc(e.ciudad + ', ' + e.estado) + ' · capacidad ' + ent(e.capacidad) + '</small>';
   $('verDemo').href = '/?estadio=' + encodeURIComponent(clave);
+  $('whatsapp').href = 'https://wa.me/584248831167?text=' + encodeURIComponent('Hola Qiu Agency, vi el portal de Tribuna del ' + e.nombre + ' y quiero cotizar.');
   document.documentElement.style.setProperty('--naranja', e.acento || '#FF8A1F');
   document.title = 'Portal: ' + e.corto + ' | Tribuna';
   $('filtroJuego').innerHTML = '<option value="">Todos los juegos</option>' + S.datos.juegos.slice().reverse().map(function(j){ return '<option value="' + j.id + '">' + (j.fecha > hoy() ? 'Próximo: ' : '') + 'vs ' + j.rival + ', ' + fechaLarga(j.fecha) + (j.clasico ? ' (clásico)' : '') + '</option>'; }).join('');

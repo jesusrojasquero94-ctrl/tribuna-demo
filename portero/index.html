@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="es-VE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Modo portero | Tribuna</title>
+<meta name="description" content="Demo del modo portero de Tribuna: escanea el QR del boleto, compara la cédula y deja pasar. Funciona sin señal.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#070D1A">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" as="font" type="font/woff2" href="/fuentes/titulo-800.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/fuentes/texto-400.woff2" crossorigin>
+<style>
+@font-face{font-family:"Big Shoulders Display";font-weight:800;font-display:swap;src:url(/fuentes/titulo-800.woff2) format("woff2")}
+@font-face{font-family:"Hanken Grotesk";font-weight:400;font-display:swap;src:url(/fuentes/texto-400.woff2) format("woff2")}
+@font-face{font-family:"Hanken Grotesk";font-weight:700;font-display:swap;src:url(/fuentes/texto-700.woff2) format("woff2")}
+:root{
+  --noche:#070D1A; --superficie:#0A1222; --tarjeta:#0E1729; --borde:rgba(255,255,255,.12); --linea:rgba(255,255,255,.08);
+  --tinta:#F3F5F1; --suave:#B9C5DA; --tenue:#8492AC; --naranja:#FF8A1F;
+  --bien:#0ca30c; --aviso:#fab219; --mal:#d03b3b;
+  --titulo:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --texto:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--noche);color:var(--tinta);font-family:var(--texto);font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--naranja);outline-offset:2px}
+[hidden]{display:none!important}
+.num{font-variant-numeric:tabular-nums}
+.marca{display:inline-flex;align-items:center;gap:9px;font-family:var(--titulo);font-weight:800;font-size:24px;line-height:1;text-decoration:none}
+.marca img{width:34px;height:22px}
+.boton{border:0;border-radius:12px;padding:12px 18px;font-weight:700;background:var(--naranja);color:#0E1F3D;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;transition:background-color .15s ease,transform .1s ease}
+.boton:active{transform:scale(.97)}
+.boton.claro{background:rgba(255,255,255,.1);color:#fff}
+.boton.verde{background:var(--bien);color:#fff}
+.boton.rojo{background:var(--mal);color:#fff}
+.boton.chico{min-height:36px;padding:6px 12px;font-size:14px;border-radius:9px}
+.boton[disabled]{opacity:.55;cursor:default}
+@media (hover:hover){.boton:hover{background:#FFA24D}.boton.claro:hover{background:rgba(255,255,255,.18)}.boton.verde:hover{background:#0a8f0a}.boton.rojo:hover{background:#b83131}}
+.aviso-demo{background:var(--naranja);color:#0E1F3D;font-size:14px;padding:8px 16px;text-align:center}
+
+/* Acceso */
+.acceso{min-height:100svh;display:grid;place-items:center;padding:24px;background:radial-gradient(120% 80% at 50% 0,#13244A 0,var(--noche) 60%)}
+.caja{width:min(440px,100%);background:var(--superficie);border:1px solid var(--borde);border-radius:22px;padding:28px}
+.caja h1{font-family:var(--titulo);font-weight:800;font-size:44px;line-height:.95;margin:22px 0 8px}
+.caja p{color:var(--suave);margin:0 0 18px}
+.campo{display:grid;gap:6px;margin-bottom:16px}
+.campo label{font-weight:700;font-size:14px}
+select,input{background:var(--tarjeta);border:1px solid var(--borde);border-radius:10px;padding:10px 12px;min-height:48px;width:100%}
+.letra-chica{font-size:13px;color:var(--tenue);margin:16px 0 0!important}
+.caja .boton{width:100%}
+.error{color:#FF8E8E;font-weight:700;margin:-6px 0 14px!important}
+
+/* Puerta */
+.barra{position:sticky;top:0;z-index:5;background:rgba(7,13,26,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--borde)}
+.barra .dentro{display:flex;align-items:center;gap:12px;padding:10px 16px;max-width:760px;margin:0 auto}
+.barra .donde{flex:1;min-width:0;font-weight:700;line-height:1.2}
+.barra .donde small{display:block;color:var(--tenue);font-weight:400;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main{max-width:760px;margin:0 auto;padding:16px 16px 40px;display:grid;gap:14px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{background:var(--tarjeta);border:1px solid var(--borde);border-radius:14px;padding:12px}
+.tile b{display:block;font-family:var(--titulo);font-weight:800;font-size:34px;line-height:1}
+.tile span{color:var(--suave);font-size:13px}
+.tarjeta{background:var(--tarjeta);border:1px solid var(--borde);border-radius:18px;padding:16px}
+.tarjeta h2{font-family:var(--titulo);font-weight:800;font-size:26px;line-height:1;margin:0 0 6px}
+.tarjeta p{color:var(--suave);margin:0 0 12px}
+.visor{position:relative;aspect-ratio:1;max-height:62svh;width:100%;margin:0 auto 12px;border-radius:14px;overflow:hidden;background:#000 url(/simbolo.svg) center/30% no-repeat}
+.visor video{width:100%;height:100%;object-fit:cover;display:block}
+.visor .marco{position:absolute;inset:16%;border:3px solid rgba(255,255,255,.9);border-radius:18px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+.visor .estado{position:absolute;left:0;right:0;bottom:0;padding:10px 12px;background:linear-gradient(transparent,rgba(0,0,0,.75));font-size:14px;text-align:center}
+.fila{display:flex;gap:10px;flex-wrap:wrap}
+.fila .boton{flex:1}
+.manual{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}
+.manual label{display:grid;gap:6px;font-weight:700;font-size:14px}
+.manual input{text-transform:uppercase}
+.eventos{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.eventos li{display:flex;gap:10px;align-items:baseline;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04)}
+.eventos .p{width:10px;height:10px;border-radius:50%;flex:none;transform:translateY(1px)}
+.eventos .q{flex:1;min-width:0}
+.eventos small{color:var(--tenue)}
+.vacio{color:var(--tenue);margin:0}
+.pie{color:var(--tenue);font-size:13px;text-align:center;padding:0 16px 28px;margin:0}
+
+/* Resultado a pantalla completa */
+.resultado{position:fixed;inset:0;z-index:30;display:grid;align-content:center;gap:14px;padding:24px max(20px,env(safe-area-inset-left)) calc(24px + env(safe-area-inset-bottom));overflow:auto;color:#fff}
+.resultado.bien{background:#0a6e2b}.resultado.mal{background:#8f1d1d}.resultado.aviso{background:#8a5a00}.resultado.revisar{background:#12305e}
+.resultado .dentro{width:min(560px,100%);margin:0 auto;display:grid;gap:14px}
+.resultado .grande{font-family:var(--titulo);font-weight:800;font-size:clamp(46px,13vw,84px);line-height:.9;margin:0;text-transform:uppercase}
+.resultado p{margin:0;font-size:18px}
+.ficha{background:rgba(0,0,0,.25);border-radius:16px;padding:16px;display:grid;gap:4px}
+.ficha .ced{font:800 clamp(30px,9vw,44px)/1 var(--titulo);letter-spacing:.02em}
+.ficha .nom{font-size:22px;font-weight:700}
+.ficha small{color:rgba(255,255,255,.75);font-size:15px}
+.resultado .fila .boton{min-height:58px;font-size:18px}
+.resultado .boton.claro{background:rgba(255,255,255,.18)}
+@media (max-width:560px){.manual{grid-template-columns:1fr}.tiles .tile b{font-size:28px}}
+@media (prefers-reduced-motion:reduce){.boton{transition:none}}
+</style>
+</head>
+<body>
+
+<!-- Acceso -->
+<section class="acceso" id="acceso" aria-labelledby="acceso-titulo">
+  <form class="caja" id="formAcceso" novalidate>
+    <a class="marca" href="/" aria-label="Tribuna, inicio"><img src="/simbolo.svg" alt="">Tribuna</a>
+    <h1 id="acceso-titulo">Modo portero</h1>
+    <p>Escanea el QR de cada boleto, compara la cédula con el documento y deja pasar. Funciona aunque se caiga la señal del estadio.</p>
+    <div class="campo">
+      <label for="elegirEstadio">Estadio</label>
+      <select id="elegirEstadio"></select>
+    </div>
+    <div class="campo">
+      <label for="elegirPuerta">Puerta</label>
+      <select id="elegirPuerta"></select>
+    </div>
+    <div class="campo">
+      <label for="pin">PIN del portero</label>
+      <input id="pin" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="4 dígitos">
+    </div>
+    <p class="error" id="errorPin" role="alert" hidden>Ese PIN no es correcto.</p>
+    <button class="boton" type="submit">Abrir la puerta</button>
+    <p class="letra-chica">PIN de demostración: <b>2468</b>. En el sistema real el estadio crea un usuario para cada portero desde su portal. El portero solo puede validar boletos: no ve ventas, cobros ni datos de los compradores fuera de la persona que tiene enfrente.</p>
+  </form>
+</section>
+
+<!-- Puerta -->
+<div id="puerta" hidden>
+  <div class="aviso-demo"><strong>Demo.</strong> Los boletos de prueba salen de la taquilla de esta demo. Nada aquí es un boleto real.</div>
+  <header class="barra">
+    <div class="dentro">
+      <a class="marca" href="/" aria-label="Tribuna, inicio"><img src="/simbolo.svg" alt=""></a>
+      <div class="donde" id="donde"></div>
+      <button class="boton claro chico" type="button" id="salir">Salir</button>
+    </div>
+  </header>
+  <main>
+    <section class="tiles" aria-label="Resumen de la puerta">
+      <div class="tile"><b class="num" id="nEntraron">0</b><span>entraron</span></div>
+      <div class="tile"><b class="num" id="nRechazos">0</b><span>rechazados</span></div>
+      <div class="tile"><b class="num" id="nUltima">–</b><span>última lectura</span></div>
+    </section>
+
+    <section class="tarjeta" aria-labelledby="t-escanear">
+      <h2 id="t-escanear">Escanear boleto</h2>
+      <div class="visor" id="visor" hidden>
+        <video id="video" playsinline muted></video>
+        <div class="marco" aria-hidden="true"></div>
+        <div class="estado" id="estadoCamara" aria-live="polite">Apunta al QR del boleto</div>
+      </div>
+      <p id="notaCamara" aria-live="polite">Pulsa «Abrir la cámara» y apunta al QR del boleto. La cámara trasera se usa sola si el teléfono tiene una.</p>
+      <div class="fila">
+        <button class="boton" type="button" id="abrirCamara">Abrir la cámara</button>
+        <button class="boton claro" type="button" id="cerrarCamara" hidden>Cerrar la cámara</button>
+        <button class="boton claro" type="button" id="ejemplo">Probar con un boleto de ejemplo</button>
+      </div>
+    </section>
+
+    <section class="tarjeta" aria-labelledby="t-manual">
+      <h2 id="t-manual">Sin cámara: código y cédula</h2>
+      <p>Si el QR no se lee, escribe el código que aparece bajo el QR y la cédula del documento de la persona.</p>
+      <form class="manual" id="formManual" novalidate>
+        <label>Código del boleto<input id="codigoCorto" autocomplete="off" placeholder="K7QM-2XPA-9H3D-4R7T" maxlength="24"></label>
+        <label>Cédula<input id="cedulaManual" autocomplete="off" placeholder="V-12345678" maxlength="14"></label>
+        <button class="boton" type="submit">Validar</button>
+      </form>
+      <p class="error" id="errorManual" role="alert" hidden style="margin:10px 0 0!important"></p>
+    </section>
+
+    <section class="tarjeta" aria-labelledby="t-registro">
+      <div class="fila" style="justify-content:space-between;align-items:baseline;margin-bottom:8px">
+        <h2 id="t-registro" style="margin:0">En esta puerta</h2>
+        <button class="boton claro chico" type="button" id="borrar" style="flex:none">Empezar de cero</button>
+      </div>
+      <ul class="eventos" id="eventos"></ul>
+      <p class="letra-chica">Se guarda en este teléfono. En el sistema real las entradas de todas las puertas se cruzan en cuanto hay señal, así un boleto no entra dos veces aunque lo escaneen en puertas distintas.</p>
+    </section>
+  </main>
+  <p class="pie">Tribuna, desarrollado por <a href="https://qiuagency.com/tribuna.html" target="_blank" rel="noopener">Qiu Agency</a>, de Qiu Capital Group C.A. Demo: no está afiliado a ningún equipo, liga ni estadio real.</p>
+</div>
+
+<!-- Resultado -->
+<section class="resultado" id="resultado" role="alertdialog" aria-modal="true" aria-labelledby="resTitulo" hidden>
+  <div class="dentro" id="resDentro"></div>
+</section>
+
+<script src="/estadios.js"></script>
+<script src="/boletos.js"></script>
+<script>
+(function(){
+'use strict';
+var EST = window.TRIBUNA_ESTADIOS || {}, B = window.TribunaBoletos, $ = function(id){ return document.getElementById(id); };
+var PIN_DEMO = '2468';
+var PUERTAS = ['Puerta 1 · Principal', 'Puerta 2 · Primera base', 'Puerta 3 · Tercera base', 'Puerta 4 · Jardines', 'Puerta VIP y palcos'];
+var S = {estadio: null, puerta: '', reg: null, stream: null, detector: null, lienzo: null, corriendo: false, ultimo: '', ultimoT: 0};
+
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function nombreEstadio(clave){ return clave === 'demo' ? 'Estadio de demostración' : EST[clave] ? EST[clave].nombre : clave; }
+function hora(t){ return new Date(t).toLocaleTimeString('es-VE', {hour: 'numeric', minute: '2-digit'}); }
+function aviso(tipo){
+  try { if (navigator.vibrate) navigator.vibrate(tipo === 'bien' ? 80 : [120, 80, 120]); } catch (e) {}
+  try {
+    var C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+    S.audio = S.audio || new C(); var o = S.audio.createOscillator(), g = S.audio.createGain();
+    o.frequency.value = tipo === 'bien' ? 880 : 220; g.gain.value = .08; o.connect(g); g.connect(S.audio.destination); o.start(); o.stop(S.audio.currentTime + (tipo === 'bien' ? .12 : .35));
+  } catch (e2) {}
+}
+
+/* ---------- Acceso ---------- */
+var sel = $('elegirEstadio'), selP = $('elegirPuerta');
+sel.innerHTML = '<option value="demo">Estadio de demostración</option>' + Object.keys(EST).map(function(k){ return '<option value="' + k + '">' + esc(EST[k].nombre) + ' (' + esc(EST[k].ciudad) + ')</option>'; }).join('');
+selP.innerHTML = PUERTAS.map(function(p){ return '<option>' + esc(p) + '</option>'; }).join('');
+if (window.TRIBUNA_ESTADIO) sel.value = window.TRIBUNA_ESTADIO.clave;
+
+function entrar(clave, puerta){
+  S.estadio = clave; S.puerta = puerta; S.reg = B.registro(clave);
+  $('donde').innerHTML = esc(puerta) + '<small>' + esc(nombreEstadio(clave)) + '</small>';
+  if (EST[clave] && EST[clave].acento) document.documentElement.style.setProperty('--naranja', EST[clave].acento);
+  $('acceso').hidden = true; $('puerta').hidden = false;
+  try { sessionStorage.setItem('tribuna-portero', JSON.stringify({estadio: clave, puerta: puerta})); history.replaceState(null, '', '?estadio=' + encodeURIComponent(clave)); } catch (e) {}
+  pintarRegistro(); window.scrollTo(0, 0);
+  B.cargar('generar').catch(function(){});
+}
+$('formAcceso').addEventListener('submit', function(ev){
+  ev.preventDefault();
+  if ($('pin').value.trim() !== PIN_DEMO) { $('errorPin').hidden = false; $('pin').focus(); return; }
+  $('errorPin').hidden = true; $('pin').value = '';
+  entrar(sel.value, selP.value);
+});
+$('salir').addEventListener('click', function(){
+  cerrarCamara();
+  try { sessionStorage.removeItem('tribuna-portero'); } catch (e) {}
+  $('puerta').hidden = true; $('acceso').hidden = false; $('pin').focus();
+});
+(function(){
+  var g = null; try { g = JSON.parse(sessionStorage.getItem('tribuna-portero') || 'null'); } catch (e) {}
+  var pedido = window.TRIBUNA_ESTADIO ? window.TRIBUNA_ESTADIO.clave : null;
+  if (g && (g.estadio === 'demo' || EST[g.estadio]) && (!pedido || pedido === g.estadio)) entrar(g.estadio, g.puerta);
+})();
+
+/* ---------- Registro de la puerta ---------- */
+function pintarRegistro(){
+  var r = S.reg, ev = r.eventos, entraron = Object.keys(r.entradas).length, rech = ev.filter(function(e){ return e.tipo === 'rechazo'; }).length;
+  $('nEntraron').textContent = entraron.toLocaleString('es-VE'); $('nRechazos').textContent = rech.toLocaleString('es-VE');
+  $('nUltima').textContent = ev.length ? hora(ev[0].t) : '–';
+  $('eventos').innerHTML = ev.length ? ev.slice(0, 12).map(function(e){
+    var c = e.tipo === 'entra' ? 'var(--bien)' : 'var(--mal)';
+    return '<li><span class="p" style="background:' + c + '"></span><span class="q">' + (e.tipo === 'entra' ? 'Entró ' : 'Rechazado: ') + esc(e.tipo === 'entra' ? (e.n || e.c || 'boleto ' + e.i) : e.motivo) + (e.tipo !== 'entra' && e.n ? ' (' + esc(e.n) + ')' : '') + '</span><small>' + hora(e.t) + '</small></li>';
+  }).join('') : '<li class="vacio" style="background:none;padding:0">Todavía no ha pasado nadie por esta puerta.</li>';
+}
+$('borrar').addEventListener('click', function(){ S.reg.borrar(); pintarRegistro(); });
+
+/* ---------- Resultado ---------- */
+function ficha(d, conNombre){
+  return '<div class="ficha">' + (conNombre && d.n ? '<span class="nom">' + esc(d.n) + '</span>' : '') + '<span class="ced">' + esc(B.cedulaLegible(d.c)) + '</span>' +
+    (d.zn || d.a ? '<small>' + esc([d.zn, d.a].filter(Boolean).join(' · ')) + '</small>' : '') + (d.p ? '<small>' + esc(d.p) + '</small>' : '') + '<small>Boleto ' + esc(d.i) + '</small></div>';
+}
+function mostrar(clase, html, foco){
+  var r = $('resultado'); r.className = 'resultado ' + clase; $('resDentro').innerHTML = html; r.hidden = false;
+  var b = r.querySelector(foco || 'button'); if (b) b.focus();
+}
+function cerrarResultado(){ $('resultado').hidden = true; S.ultimo = ''; if (S.stream) { S.corriendo = true; leerCuadro(); } }
+function rechazar(motivo, d, titulo, texto, clase){
+  S.reg.anotar({tipo: 'rechazo', motivo: motivo, i: d && d.i, n: d && d.n, puerta: S.puerta}); pintarRegistro(); aviso('mal');
+  mostrar(clase || 'mal', '<p class="grande" id="resTitulo">' + titulo + '</p><p>' + texto + '</p>' + (d && d.c ? ficha(d, true) : '') + '<div class="fila"><button class="boton claro" type="button" data-res="seguir">Siguiente boleto</button></div>');
+}
+function revisar(r){
+  var d = r.datos, ya = S.reg.entradas[d.i];
+  if (d.e !== S.estadio) return rechazar('otro estadio', d, 'Otro estadio', 'Este boleto es para ' + esc(nombreEstadio(d.e)) + ', no para esta puerta.', 'aviso');
+  if (ya) return rechazar('ya había entrado', d, 'Ya entró', 'Este boleto pasó a las ' + hora(ya.t) + ' por ' + esc(ya.puerta || 'otra puerta') + '. Cada boleto entra una sola vez.');
+  aviso('bien');
+  mostrar('revisar', '<p class="grande" id="resTitulo">Pide la cédula</p><p>' + (r.manual ? 'El código corresponde a esta cédula. Confirma que el documento es de la persona que tienes enfrente.' : 'El boleto es auténtico. Compara el nombre y el número con el documento: el boleto es personal y no sirve para otra persona.') + '</p>' +
+    ficha(d, true) + '<div class="fila"><button class="boton verde" type="button" data-res="entra">Coincide: dejar pasar</button><button class="boton rojo" type="button" data-res="otra">No coincide</button></div>', '[data-res=entra]');
+  S.actual = d;
+}
+$('resultado').addEventListener('click', function(ev){
+  var b = ev.target.closest('[data-res]'); if (!b) return; var a = b.getAttribute('data-res'), d = S.actual;
+  if (a === 'entra' && d) {
+    S.reg.anotar({tipo: 'entra', i: d.i, n: d.n || '', c: d.n ? '' : d.c, puerta: S.puerta}); pintarRegistro(); S.actual = null;
+    mostrar('bien', '<p class="grande" id="resTitulo">Adelante</p><p>' + esc(d.n || B.cedulaLegible(d.c)) + (d.zn ? ' · ' + esc(d.zn) : '') + '</p><div class="fila"><button class="boton claro" type="button" data-res="seguir">Siguiente boleto</button></div>');
+    setTimeout(function(){ if (!$('resultado').hidden && $('resultado').classList.contains('bien')) cerrarResultado(); }, 1800);
+    return;
+  }
+  if (a === 'otra' && d) { S.actual = null; return rechazar('la cédula no coincide', d, 'No pasa', 'El boleto es personal: solo entra la persona cuya cédula aparece en él. Si lo compró para otra persona, el titular puede pedir el cambio de nombre en la taquilla.'); }
+  if (a === 'seguir') cerrarResultado();
+});
+document.addEventListener('keydown', function(ev){ if (ev.key === 'Escape' && !$('resultado').hidden && !S.actual) cerrarResultado(); });
+
+function procesar(codigo){
+  return B.leer(codigo).then(function(r){
+    $('nUltima').textContent = hora(Date.now());
+    if (r.estado === 'ajeno') return rechazar('no es un boleto de Tribuna', null, 'No es un boleto', 'Ese código no es un boleto de Tribuna. Pide el QR que llegó por WhatsApp o correo.');
+    if (r.estado === 'falso') return rechazar('boleto falso o alterado', r.datos && r.datos.c ? r.datos : null, 'Boleto falso', 'La firma no cuadra: el boleto fue copiado a mano o cambiado. No dejes pasar.');
+    revisar(r);
+  });
+}
+
+/* ---------- Cámara ---------- */
+function estadoCam(t){ $('estadoCamara').textContent = t; }
+function abrirCamara(){
+  var nota = $('notaCamara');
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { nota.textContent = 'Este navegador no deja usar la cámara. Usa el código y la cédula de abajo.'; return; }
+  $('abrirCamara').disabled = true; nota.textContent = 'Pidiendo permiso para la cámara…';
+  var lector = ('BarcodeDetector' in window) ? window.BarcodeDetector.getSupportedFormats().then(function(f){ if (f.indexOf('qr_code') >= 0) S.detector = new window.BarcodeDetector({formats: ['qr_code']}); }).catch(function(){}) : Promise.resolve();
+  lector.then(function(){ return S.detector ? null : B.cargar('leer'); })
+    .then(function(){ return navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: 'environment'}, width: {ideal: 1280}, height: {ideal: 1280}}, audio: false}); })
+    .then(function(st){
+      S.stream = st; var v = $('video'); v.srcObject = st; $('visor').hidden = false; $('cerrarCamara').hidden = false; $('abrirCamara').hidden = true;
+      nota.textContent = 'Mantén el QR dentro del recuadro, a un palmo del teléfono.'; estadoCam('Apunta al QR del boleto');
+      return v.play();
+    })
+    .then(function(){ S.corriendo = true; leerCuadro(); })
+    .catch(function(e){
+      $('abrirCamara').disabled = false;
+      nota.textContent = e && e.name === 'NotAllowedError' ? 'No hay permiso para la cámara. Actívalo en los ajustes del navegador o usa el código y la cédula de abajo.' :
+        e && /cargó/.test(e.message) ? 'Sin conexión no se pudo cargar el lector de este teléfono. Usa el código y la cédula de abajo.' : 'No se pudo abrir la cámara. Usa el código y la cédula de abajo.';
+    });
+}
+function cerrarCamara(){
+  S.corriendo = false;
+  if (S.stream) S.stream.getTracks().forEach(function(t){ t.stop(); });
+  S.stream = null; $('video').srcObject = null; $('visor').hidden = true; $('cerrarCamara').hidden = true; $('abrirCamara').hidden = false; $('abrirCamara').disabled = false;
+}
+function encontrado(texto){
+  var ahora = Date.now();
+  if (texto === S.ultimo && ahora - S.ultimoT < 4000) return false;
+  S.ultimo = texto; S.ultimoT = ahora; S.corriendo = false; estadoCam('Leyendo…'); procesar(texto); return true;
+}
+function leerCuadro(){
+  if (!S.corriendo || !S.stream) return;
+  var v = $('video');
+  if (v.readyState < 2) { setTimeout(leerCuadro, 120); return; }
+  if (S.detector) {
+    S.detector.detect(v).then(function(c){ if (!(c.length && encontrado(c[0].rawValue))) setTimeout(leerCuadro, 120); }).catch(function(){ setTimeout(leerCuadro, 250); });
+    return;
+  }
+  var lado = Math.min(v.videoWidth, v.videoHeight), escala = Math.min(1, 720 / lado), w = Math.round(lado * escala);
+  if (!S.lienzo) S.lienzo = document.createElement('canvas');
+  var cv = S.lienzo; cv.width = cv.height = w; var cx = cv.getContext('2d', {willReadFrequently: true});
+  cx.drawImage(v, (v.videoWidth - lado) / 2, (v.videoHeight - lado) / 2, lado, lado, 0, 0, w, w);
+  var r = window.jsQR(cx.getImageData(0, 0, w, w).data, w, w, {inversionAttempts: 'dontInvert'});
+  if (!(r && r.data && encontrado(r.data))) setTimeout(leerCuadro, 150);
+}
+$('abrirCamara').addEventListener('click', abrirCamara);
+$('cerrarCamara').addEventListener('click', cerrarCamara);
+document.addEventListener('visibilitychange', function(){ if (document.hidden && S.stream) cerrarCamara(); });
+
+/* ---------- Boleto de ejemplo y código manual ---------- */
+$('ejemplo').addEventListener('click', function(){
+  var b = this; b.disabled = true;
+  var z = EST[S.estadio] ? EST[S.estadio].zonas.sc[0] : 'Sillas centrales';
+  B.emitir({e: S.estadio, p: 'Cóndores vs Corsarios', z: 'sc', zn: z, a: 'Fila ' + (3 + Math.floor(Math.random() * 12)) + ', asiento ' + (1 + Math.floor(Math.random() * 20)), n: 'María Fernanda Pérez', c: 'V-18234567'})
+    .then(function(t){ return procesar(t.codigo); })
+    .catch(function(){}).then(function(){ b.disabled = false; });
+});
+$('formManual').addEventListener('submit', function(ev){
+  ev.preventDefault();
+  var err = $('errorManual'), c = B.cedula($('cedulaManual').value), cod = $('codigoCorto').value;
+  if (cod.replace(/[^0-9a-z]/gi, '').length !== 16) { err.textContent = 'El código tiene 16 letras y números, como K7QM-2XPA-9H3D-4R7T.'; err.hidden = false; return; }
+  if (!c) { err.textContent = 'Escribe la cédula como V-12345678.'; err.hidden = false; return; }
+  err.hidden = true;
+  B.leerCorto(cod, c, S.estadio).then(function(r){
+    if (r.estado !== 'valido') return rechazar('código o cédula no coinciden', {c: c}, 'No coincide', 'El código no corresponde a esa cédula en este estadio. El boleto es personal: revisa que la cédula sea la del documento.');
+    $('codigoCorto').value = ''; $('cedulaManual').value = '';
+    revisar(r);
+  });
+});
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator) window.addEventListener('load', function(){ navigator.serviceWorker.register('/sw.js').catch(function(){}); });
+</script>
+</body>
+</html>

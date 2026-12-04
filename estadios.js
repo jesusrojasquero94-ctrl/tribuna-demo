@@ -2,13 +2,19 @@
    Se abre con /?estadio=clave o con la ruta corta /clave (la resuelve 404.html).
    Precios por juego de ejemplo; los nombres de zona siguen la forma en que cada recinto suele venderlas.
    Las 11 zonas dibujadas son: sc centrales, pd/pi preferencial 1B/3B, ld/li lateral 1B/3B, vip palcos,
-   cl club, td/ti tribuna alta 1B/3B, gd/gi gradas de jardín derecho/izquierdo. */
+   cl club, td/ti tribuna alta 1B/3B, gd/gi gradas de jardín derecho/izquierdo.
+   pasarela (opcional): la pasarela de pago propia del cliente, que la taquilla ofrece junto a Pago Móvil, Zelle y USDT.
+     {n: nombre que ve el comprador, d: descripción corta,
+      url: página de pago del cliente con {monto}, {moneda} y {ref} (Tribuna lleva al comprador allí),
+      aviso: dirección de Tribuna a la que la pasarela notifica el pago (firmada con la clave que comparten)}
+     En la demo no se cobra: solo se muestra el método y cómo funcionaría. */
 (function(){
   'use strict';
   var E = {
     'monumental': {
       nombre: 'Estadio Monumental Simón Bolívar', corto: 'Monumental de Caracas', ciudad: 'La Rinconada, Caracas', estado: 'Distrito Capital',
       capacidad: 40000, deporte: 'Béisbol', acento: '#FF8A1F',
+      pasarela: {n:'Pasarela del estadio', d:'Tarjeta de débito o crédito con el procesador del club.', url:'https://pagos.example.com/checkout?monto={monto}&moneda={moneda}&ref={ref}', aviso:'/api/pagos/aviso'},
       zonas: {sc:['Sillas centrales',30], vip:['VIP',45], cl:['Club 600',25], pd:['Zona 1 primera base',20], pi:['Zona 1 tercera base',20],
               ld:['Zona 2 primera base',13], li:['Zona 2 tercera base',13], td:['Zona 3 primera base',8], ti:['Zona 3 tercera base',8], gd:['Jardín derecho',6], gi:['Jardín izquierdo',6]}
     },

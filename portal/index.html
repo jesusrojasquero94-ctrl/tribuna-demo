@@ -141,6 +141,13 @@ td.d,th.d{text-align:right;font-variant-numeric:tabular-nums}
 .boton.wa{background:#25D366;color:#06210f}
 @media (hover:hover){.boton.wa:hover{background:#3be37a}}
 .pie{color:var(--tenue);font-size:13px;max-width:1320px;margin:0 auto;padding:0 24px 40px}
+.porteros{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.porteros li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:9px 0;border-bottom:1px solid var(--linea);font-size:14px}
+.porteros li:last-child{border:0}
+.porteros small{color:var(--tenue);font-size:12.5px}
+.pasos-px{margin:0;padding-left:18px;color:var(--suave);font-size:14px;display:grid;gap:4px}
+.px-nombre{font-family:var(--titulo);font-weight:800;font-size:26px;line-height:1;margin:2px 0 6px}
+.chip{display:inline-block;font-size:12px;font-weight:700;border-radius:20px;padding:3px 10px;background:rgba(12,163,12,.18);color:#7fe07f}
 @media (max-width:1100px){.planes .rejilla-planes{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)}.tiles .tile:first-child{grid-column:span 2}.rejilla{grid-template-columns:1fr}.metodos{grid-template-columns:1fr}}
 @media (max-width:600px){main{padding:16px 12px 48px}.barra .dentro{padding:10px 12px}.tile .val{font-size:32px}.filtros select{min-width:0;width:100%}.herramientas input{min-width:0;flex:1}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -207,6 +214,18 @@ td.d,th.d{text-align:right;font-variant-numeric:tabular-nums}
     </div>
 
     <section class="metodos" id="metodos" aria-label="Conciliación por método"></section>
+
+    <div class="rejilla">
+      <section class="tarjeta" aria-labelledby="t-puertas">
+        <div class="cab">
+          <div><h2 id="t-puertas">Puertas y porteros</h2><p class="sub">Boletos nominativos: cada QR lleva el nombre y la cédula de quien entra, va firmado y pasa una sola vez. No se pueden revender.</p></div>
+          <a class="boton chico" id="abrirPortero" href="/portero/">Abrir modo portero</a>
+        </div>
+        <ul class="porteros" id="porteros"></ul>
+        <p class="nota">Cada portero entra con su propio usuario y solo puede validar boletos: no ve ventas ni cobros. La puerta funciona sin señal y cruza las entradas con las demás puertas cuando vuelve la conexión. PIN de la demo: 2468.</p>
+      </section>
+      <section class="tarjeta" aria-labelledby="t-pasarela" id="pasarela"></section>
+    </div>
 
     <section class="tarjeta" aria-labelledby="t-cobros" style="margin-bottom:12px">
       <div class="cab">
@@ -288,10 +307,11 @@ td.d,th.d{text-align:right;font-variant-numeric:tabular-nums}
       </div>
     </section>
   </main>
-  <p class="pie">Portal de demostración desarrollado por Qiu Agency, de Qiu Capital Group C.A. RIF: J508801920. No está afiliado a ningún equipo, liga ni estadio real.</p>
+  <p class="pie">Portal de demostración desarrollado por <a href="https://qiuagency.com/tribuna.html" target="_blank" rel="noopener">Qiu Agency</a>, de Qiu Capital Group C.A. RIF: J508801920. No está afiliado a ningún equipo, liga ni estadio real.</p>
 </div>
 
 <script src="/estadios.js"></script>
+<script src="/boletos.js"></script>
 <script>
 (function(){
 'use strict';
@@ -499,7 +519,31 @@ function pintarPlan(tot){
 /* ---------- Pintar todo ---------- */
 function pintar(){
   var l = cobrosActivos();
-  var tot = pintarTiles(l); pintarVentas(l); S.ultima = l; pintarZonas(); pintarMetodos(l); pintarCobros(l); pintarCortes(); pintarPlan(tot);
+  var tot = pintarTiles(l); pintarVentas(l); S.ultima = l; pintarZonas(); pintarMetodos(l); pintarCobros(l); pintarCortes(); pintarPlan(tot); pintarPuertas();
+}
+
+/* ---------- Puertas, porteros y pasarela del estadio ---------- */
+var PORTEROS = ['Yorman Castillo', 'Daniela Ochoa', 'Kelvin Marcano', 'Rosmary Lugo', 'Jesús Villarroel', 'Maite Guédez', 'Óscar Bastidas'];
+var PUERTAS = ['Puerta 1 · Principal', 'Puerta 2 · Primera base', 'Puerta 3 · Tercera base', 'Puerta 4 · Jardines', 'Puerta VIP y palcos'];
+function pintarPuertas(){
+  var d = S.datos, r = semilla(d.clave + '-puertas'), hoyRegistro = window.TribunaBoletos ? window.TribunaBoletos.registro(d.clave) : null;
+  var aqui = hoyRegistro ? Object.keys(hoyRegistro.entradas).length : 0;
+  $('abrirPortero').href = '/portero/?estadio=' + encodeURIComponent(d.clave);
+  $('porteros').innerHTML = PUERTAS.map(function(p, k){
+    var n = PORTEROS[(k + Math.floor(r() * PORTEROS.length)) % PORTEROS.length], juego = d.juegos.filter(function(j){ return j.fecha <= hoy(); }).pop();
+    var leidos = juego ? Math.round((juego.vendidos ? Object.keys(juego.vendidos).reduce(function(s, z){ return s + juego.vendidos[z]; }, 0) : 0) / PUERTAS.length * (.8 + r() * .4)) : 0;
+    return '<li><span><b>' + esc(n) + '</b><br><small>' + esc(p) + '</small></span><span class="num" style="text-align:right">' + ent(leidos) + '<br><small>entradas el último juego</small></span></li>';
+  }).join('') + (aqui ? '<li><span><b>Este dispositivo</b><br><small>Modo portero de la demo</small></span><span class="num" style="text-align:right">' + ent(aqui) + '<br><small>boletos validados</small></span></li>' : '');
+  var px = d.e.pasarela, h = '<h2 id="t-pasarela">Pasarela de pago</h2>';
+  if (px && px.n) {
+    h += '<p class="sub">El estadio cobra también con su propia pasarela. Tribuna la ofrece en la taquilla como un método más.</p><span class="chip">Conectada (demo)</span><p class="px-nombre">' + esc(px.n) + '</p>' +
+      '<ol class="pasos-px"><li>El comprador elige ' + esc(px.n) + ' y Tribuna lo lleva a su página de pago con el monto y la referencia de la reserva.</li><li>Al aprobarse, ' + esc(px.n) + ' avisa a Tribuna con una notificación firmada.</li><li>Tribuna confirma el cobro, emite los boletos nominativos y los suma a la conciliación y al corte de la semana.</li></ol>' +
+      '<p class="nota">El dinero va directo a la cuenta del estadio en ' + esc(px.n) + '. Tribuna nunca guarda datos de tarjetas.</p>';
+  } else {
+    h += '<p class="sub">Pago Móvil, Zelle y USDT vienen listos.</p><p style="color:var(--suave);margin:0 0 10px">¿Tu estadio ya cobra con otra pasarela (tarjetas, un banco o un procesador propio)? Se conecta como un método más de la taquilla: el comprador paga en la página de tu pasarela y Tribuna emite los boletos cuando ella confirma el pago.</p>' +
+      '<a class="boton claro chico" href="https://wa.me/584248831167?text=' + encodeURIComponent('Hola Qiu Agency, quiero conectar la pasarela de pago de mi estadio a Tribuna.') + '" target="_blank" rel="noopener">Conectar mi pasarela</a>';
+  }
+  $('pasarela').innerHTML = h;
 }
 function entrar(clave){
   S.datos = generar(clave); S.juego = '';

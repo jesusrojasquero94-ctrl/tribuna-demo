@@ -224,6 +224,18 @@ dialog::backdrop{background:rgba(3,6,14,.78)}
 .boleto svg{width:118px;height:118px;background:#fff;border-radius:8px;padding:6px}
 .boleto figure{margin:0}
 .boleto figcaption{font-size:12px;color:#C9D6EC;text-align:center;margin-top:4px}
+.boleto svg.qr{width:156px;height:156px;padding:0;border-radius:6px}
+.boleto .titular-b{color:#fff;margin-top:8px}
+.boleto .corto{font:700 13px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;color:#C9D6EC}
+.titulares{border:0;padding:0;margin:0 0 12px;display:grid;gap:8px}
+.titulares legend{font-size:14px;color:#4A5873;margin-bottom:8px;padding:0}
+.titular{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;border:1px solid #D9DFE3;border-radius:12px;padding:10px 12px}
+.titular .puesto-t{grid-column:1/-1;font-weight:700;font-size:14px}
+.titular label{display:grid;gap:4px;font-size:13px;color:#4A5873}
+.titular input{font:inherit;font-size:16px;color:var(--tinta);border:1px solid #C5CED6;border-radius:9px;padding:8px 10px;min-height:42px;width:100%;background:#fff}
+.pago .nota-titular{font-size:14px;margin:4px 0 0}
+.pago .error-titular{color:#B42318;font-weight:700}
+.pago .probar{font-size:15px}
 
 
 /* Paradas interactivas del recorrido */
@@ -291,6 +303,7 @@ dialog::backdrop{background:rgba(3,6,14,.78)}
   .ficha .dato b{font-size:22px}
   .preguntas{grid-template-columns:1fr;gap:22px}
   .boleto{grid-template-columns:1fr}
+  .titular{grid-template-columns:1fr}
 }
 @media (orientation:landscape) and (max-height:520px){
   .momentos{width:min(340px,42vw);bottom:20px}
@@ -369,7 +382,7 @@ dialog::backdrop{background:rgba(3,6,14,.78)}
     <dl class="razones">
       <div><dt>Pagas como siempre pagas</dt><dd>Pago Móvil, Zelle o USDT. Los precios se ven en dólares y se cobran en bolívares a la tasa oficial del día.</dd></div>
       <div><dt>Carga con datos móviles</dt><dd>El recorrido se descarga por partes, empezando por lo primero que ves, para que abra rápido aunque la señal sea floja.</dd></div>
-      <div><dt>El boleto llega a tu teléfono</dt><dd>Un código QR por WhatsApp o correo, pensado para validarse en la puerta aunque falle la conexión del estadio.</dd></div>
+      <div><dt>El boleto llega a tu teléfono</dt><dd>Un código QR por WhatsApp o correo, con el nombre y la cédula de quien entra. En la puerta se valida aunque falle la conexión del estadio, y no sirve para otra persona: no se puede revender.</dd></div>
     </dl>
   </div>
 </section>
@@ -411,7 +424,7 @@ dialog::backdrop{background:rgba(3,6,14,.78)}
 
 <footer class="pie">
   <div class="ancho">
-    <p><strong>Sitio desarrollado por Qiu Agency, de Qiu Capital Group C.A. RIF: J508801920.</strong></p>
+    <p><strong>Sitio desarrollado por <a href="https://qiuagency.com/tribuna.html" rel="noopener">Qiu Agency</a>, de Qiu Capital Group C.A. RIF: J508801920.</strong></p>
     <p>Esta página es una demostración. Los equipos "Cóndores" y "Corsarios" no existen. <span data-nota-estadio>El estadio es una recreación generada con inteligencia artificial, inspirada en el Monumental de Caracas; no es una imagen del estadio real.</span> El sitio no está afiliado a ningún equipo, liga ni estadio real. No se venden boletos y no se guarda ningún dato personal.</p>
     <nav aria-label="Legal">
       <a href="/privacidad.html">Política de privacidad</a>
@@ -430,6 +443,7 @@ dialog::backdrop{background:rgba(3,6,14,.78)}
 (function(){var a=document.getElementById('aviso');function m(){document.documentElement.style.setProperty('--aviso-h',a.offsetHeight+'px')}m();window.addEventListener('resize',m)})();
 </script>
 <script src="estadios.js"></script>
+<script src="boletos.js"></script>
 <script>
 /* Recorrido: los cuadros de los videos avanzan con el scroll y se detienen en tres paradas donde se puede elegir */
 (function(){
@@ -1030,13 +1044,20 @@ var METODOS=[
   {id:'ze', n:'Zelle', d:'En dólares, desde tu cuenta en Estados Unidos.', pasos:'En el sitio real verías aquí el correo de Zelle del comercio y subirías el comprobante.'},
   {id:'us', n:'USDT', d:'Desde tu billetera o Binance Pay.', pasos:'En el sitio real verías aquí la dirección o el código de pago y la red a usar.'}
 ];
+// Pasarela propia del cliente (estadios.js, campo pasarela): se suma como un método más.
+if(EST&&EST.pasarela&&EST.pasarela.n){var PX=EST.pasarela;METODOS.push({id:'px',n:PX.n,d:PX.d||'Con la pasarela de pago del estadio.',pasos:'En el sitio real te llevaríamos a la página segura de '+PX.n+' para pagar. Cuando '+PX.n+' confirma el pago, le avisa a Tribuna y tus boletos se emiten solos.'})}
+var EJEMPLOS=[['María Fernanda Pérez','V-18234567'],['José Gregorio Rojas','V-20987654'],['Andreína Salazar','V-24567890'],['Luis Alberto Méndez','V-15432109'],['Carolina Briceño','V-26111222'],['Rafael Contreras','E-84123456']];
 function abrirPago(){
   if(!E.sel.length)return;
   var z=E.zona,total=E.sel.length*z.precio,h='<h2 id="pago-titulo">Elige cómo pagar</h2>';
   h+='<p>'+E.sel.length+' '+(E.sel.length>1?'asientos':'asiento')+' en '+esc(z.n)+'. Total $'+total+'.</p><fieldset class="metodos"><legend>Método de pago</legend>';
   METODOS.forEach(function(m,k){h+='<label><input type="radio" name="metodo" value="'+m.id+'"'+(k===0?' checked':'')+'><span><b>'+m.n+'</b><small>'+m.d+'</small></span></label>'});
-  h+='</fieldset><div class="simulacion" id="pasos"></div><div class="fila-botones"><button type="button" class="boton claro" data-accion="cerrar">Volver</button><button type="button" class="boton" data-accion="simular">Simular pago</button></div>';
+  h+='</fieldset><fieldset class="titulares"><legend>¿Quién entra con cada boleto?</legend>';
+  elegidas().forEach(function(s,k){var ej=EJEMPLOS[k%EJEMPLOS.length];h+='<div class="titular"><span class="puesto-t">'+esc(puesto(s))+'</span><label>Nombre y apellido<input name="n'+k+'" autocomplete="off" value="'+esc(ej[0])+'"></label><label>Cédula<input name="c'+k+'" autocomplete="off" value="'+ej[1]+'" placeholder="V-12345678"></label></div>'});
+  h+='<p class="nota-titular">Los boletos son nominativos: en la puerta se pide la cédula y solo entra la persona del boleto. No se pueden revender ni pasar a otra persona. Son datos de ejemplo; aquí no se guardan.</p></fieldset><p class="error-titular" id="errorTitular" role="alert" hidden></p>';
+  h+='<div class="simulacion" id="pasos"></div><div class="fila-botones"><button type="button" class="boton claro" data-accion="cerrar">Volver</button><button type="button" class="boton" data-accion="simular">Simular pago</button></div>';
   pago.innerHTML=h;pintarPasos();
+  if(window.TribunaBoletos)TribunaBoletos.cargar('generar').catch(function(){});
   if(dialogo.showModal)dialogo.showModal();else dialogo.setAttribute('open','');
 }
 function metodoActual(){var r=pago.querySelector('input[name=metodo]:checked');for(var k=0;k<METODOS.length;k++)if(r&&METODOS[k].id===r.value)return METODOS[k];return METODOS[0]}
@@ -1052,12 +1073,32 @@ function qrMuestra(semilla){
   return h+ojo(0,0)+ojo(n-7,0)+ojo(0,n-7)+'<text x="50" y="53" text-anchor="middle" style="font:800 12px Hanken Grotesk,system-ui,sans-serif" fill="#0B1830">DEMO</text></svg>';
 }
 function confirmar(){
-  var z=E.zona,m=metodoActual(),lista=elegidas().map(puesto).join(' · ');
-  E.sel.forEach(function(id){comprados[z.id+'-'+id]=true});
-  var h='<h2 id="pago-titulo">Reserva simulada</h2><p>Así recibirías tu boleto después de pagar con '+m.n+'.</p>';
-  h+='<div class="boleto"><div><h3>'+PARTIDO.local+' vs '+PARTIDO.visita+'</h3><p>'+PARTIDO.fecha+'</p><p>'+PARTIDO.lugar+'</p><p>'+esc(z.n)+'</p><p class="puestos">'+lista+'</p></div><figure>'+qrMuestra(z.id+lista)+'<figcaption>Código de muestra, no es válido</figcaption></figure></div>';
-  h+='<div class="fila-botones"><button type="button" class="boton oscuro" data-accion="otro">Elegir otro asiento</button></div>';
-  pago.innerHTML=h;E.sel=[];E.nivel=1;pintar();
+  var z=E.zona,m=metodoActual(),sillasSel=elegidas(),B=window.TribunaBoletos,err=$('errorTitular'),titulares=[],vistas={},k,clave=EST?EST.clave:'demo';
+  if(!B)return;
+  for(k=0;k<sillasSel.length;k++){
+    var cn=pago.querySelector('[name=n'+k+']'),cc=pago.querySelector('[name=c'+k+']'),n=(cn?cn.value:'').trim().replace(/\s+/g,' '),c=B.cedula(cc?cc.value:'');
+    var msg=!n?'Escribe el nombre de quien usará el puesto '+(k+1)+'.':!c?'La cédula del puesto '+(k+1)+' no es válida. Escríbela como V-12345678.':vistas[c]?'Cada puesto necesita una cédula distinta: un boleto es para una sola persona.':'';
+    if(msg){err.textContent=msg;err.hidden=false;(!n?cn:cc).focus();return}
+    vistas[c]=1;titulares.push({n:n,c:c});
+  }
+  err.hidden=true;
+  var btn=pago.querySelector('[data-accion=simular]');if(btn){btn.disabled=true;btn.textContent='Emitiendo boletos…'}
+  B.cargar('generar').catch(function(){}).then(function(){
+    return Promise.all(sillasSel.map(function(s,k){return B.emitir({e:clave,p:PARTIDO.local+' vs '+PARTIDO.visita,z:z.id,zn:z.n,a:puesto(s),n:titulares[k].n,c:titulares[k].c})}));
+  }).then(function(boletos){
+    sillasSel.forEach(function(s){comprados[z.id+'-'+s.id]=true});
+    var h='<h2 id="pago-titulo">Reserva simulada</h2><p>Así '+(boletos.length>1?'recibirías tus boletos':'recibirías tu boleto')+' después de pagar con '+esc(m.n)+'. Cada uno es personal: en la puerta se pide la cédula.</p>';
+    boletos.forEach(function(b){
+      var qr=B.qrSvg(b.codigo,'Código QR del boleto de '+esc(b.datos.n)).replace('<svg ','<svg class="qr" ');
+      h+='<div class="boleto"><div><h3>'+PARTIDO.local+' vs '+PARTIDO.visita+'</h3><p>'+PARTIDO.fecha+'</p><p>'+PARTIDO.lugar+'</p><p>'+esc(z.n)+'</p><p class="puestos">'+esc(b.datos.a)+'</p><p class="titular-b"><b>'+esc(b.datos.n)+'</b> · '+B.enmascarar(b.datos.c)+'</p><p class="corto">Código '+b.corto+'</p></div><figure>'+(qr||qrMuestra(b.datos.i))+'<figcaption>'+(qr?'Boleto de prueba, solo vale en la demo':'Sin conexión no se dibujó el QR: usa el código')+'</figcaption></figure></div>';
+    });
+    h+='<p class="probar">Pruébalo en la puerta: abre el <a href="/portero/?estadio='+encodeURIComponent(clave)+'" target="_blank" rel="noopener">modo portero</a> en otro teléfono (PIN 2468) y escanea este código.</p>';
+    h+='<div class="fila-botones"><button type="button" class="boton oscuro" data-accion="otro">Elegir otro asiento</button></div>';
+    pago.innerHTML=h;E.sel=[];E.nivel=1;pintar();
+  }).catch(function(e){
+    if(btn){btn.disabled=false;btn.textContent='Simular pago'}
+    err.textContent='No se pudieron emitir los boletos. '+(e&&e.message?e.message:'Inténtalo de nuevo.');err.hidden=false;
+  });
 }
 pago.addEventListener('change',pintarPasos);
 pago.addEventListener('click',function(ev){
